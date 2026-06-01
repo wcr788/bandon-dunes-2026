@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bandon Dunes 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1a0f;--bg2:#142018;--bg3:#1c2e1f;
+  --green:#2d6a3f;--green2:#3a8a52;--green-light:#5cb87a;
+  --gold:#c9a84c;--gold2:#e8c96a;
+  --text:#e8f0e9;--text2:#9ab89d;--text3:#6a8a6d;
+  --border:rgba(255,255,255,0.08);
+  --red:#c44;--red-light:#e05555;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+body{max-width:480px;margin:0 auto;padding-bottom:80px;overflow-x:hidden;}
+.header{background:linear-gradient(160deg,#0a2a10 0%,#142018 60%,#0f2a1a 100%);padding:20px 16px 16px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;top:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(45,106,63,0.3) 0%,transparent 70%);}
+.trip-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold2);letter-spacing:0.5px;}
+.trip-sub{font-size:11px;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.3);}
+.score-banner{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.team-score{flex:1;padding:12px 8px;text-align:center;}
+.team-score.pacific{background:rgba(26,58,92,0.6);}
+.team-score.bandon{background:rgba(45,106,63,0.4);}
+.team-score .name{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:2px;}
+.team-score .pts{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1;}
+.team-score.pacific .pts{color:#6ab0e8;}
+.team-score.bandon .pts{color:var(--green-light);}
+.score-divider{width:40px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.score-divider span{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;}
+.total-pts{font-size:11px;color:var(--text2);text-align:center;margin-top:6px;}
+.sync-indicator{font-size:10px;text-align:center;margin-top:4px;min-height:15px;transition:color 0.3s;}
+.sync-ok{color:var(--green-light);}
+.sync-err{color:var(--red-light);}
+.sync-pending{color:var(--gold);}
+.nav-tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.nav-tab{flex:1;padding:11px 4px;text-align:center;font-size:10px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;letter-spacing:0.3px;user-select:none;}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(201,168,76,0.04);}
+.content{padding:12px;}
+.section-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:16px 0 8px;padding-left:2px;}
+.round-card{background:var(--bg2);border-radius:12px;border:1px solid var(--border);margin-bottom:10px;overflow:hidden;}
+.round-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.round-meta{display:flex;flex-direction:column;gap:1px;}
+.round-day{font-size:13px;font-weight:500;color:var(--text);}
+.round-course{font-size:11px;color:var(--text2);}
+.round-status{display:flex;align-items:center;gap:8px;}
+.round-pts{font-size:11px;color:var(--text3);}
+.round-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500;}
+.badge-complete{background:rgba(92,184,122,0.15);color:var(--green-light);}
+.badge-live{background:rgba(201,168,76,0.15);color:var(--gold);animation:pulse 2s infinite;}
+.badge-upcoming{background:rgba(255,255,255,0.06);color:var(--text3);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.chevron{font-size:18px;color:var(--text3);transition:transform 0.2s;line-height:1;}
+.chevron.open{transform:rotate(90deg);}
+.round-body{padding:0 14px 12px;border-top:1px solid var(--border);}
+.match-row{margin-top:10px;}
+.match-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.match-vs{display:flex;align-items:center;gap:6px;background:var(--bg3);border-radius:8px;padding:8px 10px;}
+.match-team{flex:1;font-size:11px;color:var(--text2);}
+.match-team.team-pacific{color:#6ab0e8;}
+.match-team.team-bandon{color:var(--green-light);}
+.match-score-input{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.mrb{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.mrb.active-win{background:var(--green);border-color:var(--green2);color:#fff;}
+.mrb.active-half{background:rgba(201,168,76,0.3);border-color:var(--gold);color:var(--gold);}
+.mrb.active-loss{background:rgba(204,68,68,0.25);border-color:var(--red-light);color:var(--red-light);}
+.player-card{background:var(--bg2);border-radius:10px;border:1px solid var(--border);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.player-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;}
+.pacific-avatar{background:rgba(26,58,92,0.8);color:#6ab0e8;border:1px solid rgba(106,176,232,0.3);}
+.bandon-avatar{background:rgba(45,106,63,0.5);color:var(--green-light);border:1px solid rgba(92,184,122,0.3);}
+.player-info{flex:1;}
+.player-name{font-size:14px;font-weight:500;color:var(--text);}
+.player-hcp{font-size:11px;color:var(--text2);}
+.money-val{font-size:14px;font-weight:500;}
+.money-pos{color:var(--green-light);}
+.money-neg{color:var(--red-light);}
+.money-zero{color:var(--text3);}
+.money-label{font-size:10px;color:var(--text3);text-align:right;}
+.matchup-card{background:var(--bg2);border-radius:10px;border:1px solid var(--border);padding:10px 12px;margin-bottom:8px;}
+.matchup-header{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.matchup-body{display:flex;align-items:center;gap:8px;}
+.matchup-side{flex:1;}
+.matchup-player{font-size:13px;font-weight:500;}
+.matchup-player.pac{color:#6ab0e8;}
+.matchup-player.ban{color:var(--green-light);}
+.matchup-mid{text-align:center;font-size:11px;color:var(--text3);flex-shrink:0;}
+.result-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;margin-top:3px;}
+.result-pac-win{background:rgba(26,58,92,0.5);color:#6ab0e8;}
+.result-ban-win{background:rgba(45,106,63,0.4);color:var(--green-light);}
+.result-half{background:rgba(201,168,76,0.15);color:var(--gold);}
+.result-tbd{background:rgba(255,255,255,0.05);color:var(--text3);}
+.rules-card{background:var(--bg2);border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:10px;}
+.rules-card h3{font-size:13px;font-weight:500;color:var(--gold);margin-bottom:8px;}
+.rule-item{font-size:12px;color:var(--text2);line-height:1.6;padding:5px 0;border-bottom:1px solid var(--border);}
+.rule-item:last-child{border-bottom:none;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:9px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;max-width:90vw;}
+.toast.show{opacity:1;}
+.sg-who-card{background:var(--bg2);border-radius:12px;border:1px solid var(--border);margin-bottom:10px;overflow:hidden;}
+.sg-who-header{padding:14px;border-bottom:1px solid var(--border);}
+.sg-who-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.sg-who-sub{font-size:11px;color:var(--text2);}
+.sg-player-list{padding:8px 14px 14px;}
+.sg-player-row2{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.sg-player-row2:last-child{border-bottom:none;}
+.sg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-right:10px;}
+.sg-pname{font-size:13px;color:var(--text);}
+.sg-pteam{font-size:10px;color:var(--text3);}
+.sg-btns{display:flex;align-items:center;gap:10px;}
+.sg-count-val{font-size:18px;font-weight:500;color:var(--text);min-width:22px;text-align:center;}
+.adj-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:all 0.12s;-webkit-tap-highlight-color:transparent;}
+.adj-btn:active{transform:scale(0.9);}
+.adj-btn.add:active{background:rgba(45,106,63,0.3);border-color:var(--green2);color:var(--green-light);}
+.adj-btn.sub:active{background:rgba(204,68,68,0.15);}
+.sg-summary-card{background:var(--bg2);border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:10px;}
+.sg-summary-title{font-size:13px;font-weight:500;color:var(--gold);margin-bottom:10px;}
+.sg-sum-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);}
+.sg-sum-row:last-child{border-bottom:none;}
+.sg-sum-name{font-size:12px;color:var(--text2);}
+.sg-sum-stats{display:flex;gap:14px;align-items:center;}
+.sg-sum-stat{text-align:center;}
+.sg-sum-num{font-size:13px;font-weight:500;color:var(--text);}
+.sg-sum-lbl{font-size:9px;color:var(--text3);letter-spacing:0.5px;text-transform:uppercase;}
+.sg-sum-money{font-size:13px;font-weight:500;min-width:48px;text-align:right;}
+.sg-type-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.sg-type-tab{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;text-align:center;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+.sg-type-tab.active{background:rgba(201,168,76,0.15);border-color:rgba(201,168,76,0.4);color:var(--gold);}
+.loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px;}
+.loading-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--gold2);}
+.loading-sub{font-size:12px;color:var(--text3);letter-spacing:1px;}
+.spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-title">Bandon Dunes 2026</div>
+  <div class="spinner"></div>
+  <div class="loading-sub">Connecting...</div>
+</div>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="trip-title">Bandon Dunes 2026</div>
+      <div class="trip-sub">Ryder Cup Style · 8 Players</div>
+    </div>
+    <div class="status-pill" id="overall-status">All Square</div>
+  </div>
+  <div class="score-banner">
+    <div class="team-score pacific">
+      <div class="name">⚓ Team Pacific</div>
+      <div class="pts" id="pacific-total">0</div>
+    </div>
+    <div class="score-divider"><span>pts</span></div>
+    <div class="team-score bandon">
+      <div class="pts" id="bandon-total">0</div>
+      <div class="name">Team Bandon 🌲</div>
+    </div>
+  </div>
+  <div class="total-pts" id="pts-remaining">16 pts total</div>
+  <div class="sync-indicator sync-pending" id="sync-status">Connecting...</div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchTab('rounds')">Rounds</div>
+  <div class="nav-tab" onclick="switchTab('matchups')">Matchups</div>
+  <div class="nav-tab" onclick="switchTab('sidegames')">Side $</div>
+  <div class="nav-tab" onclick="switchTab('players')">Players</div>
+  <div class="nav-tab" onclick="switchTab('rules')">Rules</div>
+</div>
+
+<div class="content">
+  <div id="tab-rounds"></div>
+  <div id="tab-matchups" style="display:none"></div>
+  <div id="tab-sidegames" style="display:none"></div>
+  <div id="tab-players" style="display:none"></div>
+  <div id="tab-rules" style="display:none"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getDatabase, ref, onValue, update } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+// ── Firebase config ───────────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDIVPMEqQKoO_kDohfgiupPEQWnBL3lq6A",
+  authDomain: "bandon-dunes-2026.firebaseapp.com",
+  databaseURL: "https://bandon-dunes-2026-default-rtdb.firebaseio.com",
+  projectId: "bandon-dunes-2026",
+  storageBucket: "bandon-dunes-2026.firebasestorage.app",
+  messagingSenderId: "322845133162",
+  appId: "1:322845133162:web:83943dbdf042d336ffbd13"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const dbRef = ref(db, 'bandon2026');
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+const PLAYERS = {
+  pacific:[
+    {id:'joe',name:'Joe Muntan',hcp:3.7,initials:'JM'},
+    {id:'scott',name:'Scott Ford',hcp:6.0,initials:'SF'},
+    {id:'chandler',name:'Chandler Ross',hcp:8.8,initials:'CR'},
+    {id:'cory',name:'Cory Arnwine',hcp:11.2,initials:'CA'},
+  ],
+  bandon:[
+    {id:'michael',name:'Michael McEnerney',hcp:4.7,initials:'MM'},
+    {id:'kyle',name:'Kyle Hardy',hcp:5.8,initials:'KH'},
+    {id:'tyler',name:'Tyler Wright',hcp:7.0,initials:'TW'},
+    {id:'devin',name:'Devin Blankenship',hcp:9.3,initials:'DB'},
+  ]
+};
+const ALL = PLAYERS.pacific.concat(PLAYERS.bandon);
+
+const ROUNDS = [
+  {id:'r1',day:'Tuesday Evening',course:'The Preserve',format:'2 Best Balls',totalPts:1,
+    matches:[{id:'m1',label:'All 8 Players — 2 Best Balls',pacific:['joe','scott','chandler','cory'],bandon:['michael','kyle','tyler','devin'],pts:1}]},
+  {id:'r2',day:'Wednesday Morning',course:'Bandon Dunes',format:'Two 2-Man Better-Ball',totalPts:2,
+    matches:[
+      {id:'m2',label:'Better-Ball Match 1',pacific:['joe','cory'],bandon:['michael','devin'],pts:1},
+      {id:'m3',label:'Better-Ball Match 2',pacific:['scott','chandler'],bandon:['kyle','tyler'],pts:1},
+    ]},
+  {id:'r3',day:'Wednesday Afternoon',course:'Bandon Trails',format:'Two 2-Man Total Score',totalPts:2,
+    matches:[
+      {id:'m4',label:'Total Score Match 1',pacific:['joe','chandler'],bandon:['michael','tyler'],pts:1},
+      {id:'m5',label:'Total Score Match 2',pacific:['scott','cory'],bandon:['kyle','devin'],pts:1},
+    ]},
+  {id:'r4',day:'Thursday Morning',course:'Pacific Dunes',format:'Singles',totalPts:4,
+    matches:[
+      {id:'m6',label:'Singles — Match 1',pacific:['joe'],bandon:['michael'],pts:1},
+      {id:'m7',label:'Singles — Match 2',pacific:['scott'],bandon:['kyle'],pts:1},
+      {id:'m8',label:'Singles — Match 3',pacific:['chandler'],bandon:['tyler'],pts:1},
+      {id:'m9',label:'Singles — Match 4',pacific:['cory'],bandon:['devin'],pts:1},
+    ]},
+  {id:'r5',day:'Thursday Afternoon',course:"Shorty's",format:'Best/Worst Ball',totalPts:1,
+    matches:[{id:'m10',label:"All 8 — Best/Worst Ball",pacific:['joe','scott','chandler','cory'],bandon:['michael','kyle','tyler','devin'],pts:1}]},
+  {id:'r6',day:'Friday Morning',course:'Sheep Ranch',format:'Two 2-Man Better-Ball',totalPts:2,
+    matches:[
+      {id:'m11',label:'Better-Ball Match 1',pacific:['joe','scott'],bandon:['tyler','devin'],pts:1},
+      {id:'m12',label:'Better-Ball Match 2',pacific:['chandler','cory'],bandon:['kyle','michael'],pts:1},
+    ]},
+  {id:'r7',day:'Friday Afternoon',course:'Old MacDonald',format:'Singles',totalPts:4,
+    matches:[
+      {id:'m13',label:'Singles — Match 1',pacific:['joe'],bandon:['kyle'],pts:1},
+      {id:'m14',label:'Singles — Match 2',pacific:['cory'],bandon:['tyler'],pts:1},
+      {id:'m15',label:'Singles — Match 3',pacific:['scott'],bandon:['michael'],pts:1},
+      {id:'m16',label:'Singles — Match 4',pacific:['chandler'],bandon:['devin'],pts:1},
+    ]},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let state = {results:{},birdies:{},offies:{},hio:{}};
+let openRounds = {};
+let sgActiveType = 'birdies';
+let currentTab = 'rounds';
+let firstLoad = true;
+
+function ensureDefaults(){
+  if(!state.results)state.results={};
+  if(!state.birdies)state.birdies={};
+  if(!state.offies)state.offies={};
+  if(!state.hio)state.hio={};
+  ALL.forEach(p=>{
+    if(state.birdies[p.id]==null)state.birdies[p.id]=0;
+    if(state.offies[p.id]==null)state.offies[p.id]=0;
+    if(state.hio[p.id]==null)state.hio[p.id]=0;
+  });
+}
+
+// ── Firebase sync ─────────────────────────────────────────────────────────────
+onValue(dbRef, snap => {
+  const data = snap.val();
+  if(data){
+    state = {
+      results: data.results||{},
+      birdies: data.birdies||{},
+      offies:  data.offies||{},
+      hio:     data.hio||{},
+    };
+  }
+  ensureDefaults();
+  setSyncStatus('ok','● Live');
+  if(firstLoad){
+    firstLoad=false;
+    document.getElementById('loadingScreen').style.display='none';
+  }
+  rerender();
+}, err => {
+  setSyncStatus('err','Sync error');
+  document.getElementById('loadingScreen').style.display='none';
+});
+
+function pushState(){
+  setSyncStatus('pending','Saving...');
+  update(dbRef, {
+    results: state.results,
+    birdies: state.birdies,
+    offies:  state.offies,
+    hio:     state.hio,
+  }).then(()=>setSyncStatus('ok','● Live'))
+    .catch(()=>setSyncStatus('err','Save failed — check connection'));
+}
+
+function setSyncStatus(type,msg){
+  const el=document.getElementById('sync-status');
+  el.className='sync-indicator sync-'+type;
+  el.textContent=msg;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function getScores(){
+  let pac=0,ban=0;
+  ROUNDS.forEach(r=>r.matches.forEach(m=>{
+    const res=state.results[m.id];
+    if(res==='pacific')pac+=m.pts;
+    else if(res==='bandon')ban+=m.pts;
+    else if(res==='half'){pac+=m.pts*0.5;ban+=m.pts*0.5;}
+  }));
+  return {pac,ban};
+}
+function getTotalPts(){return ROUNDS.reduce((a,r)=>a+r.totalPts,0);}
+function getPName(id){const p=ALL.find(x=>x.id===id);return p?p.name.split(' ')[0]:id;}
+function getPNames(ids){return ids.map(getPName).join(' & ');}
+function isPac(id){return PLAYERS.pacific.some(p=>p.id===id);}
+function fmtPts(n){return n%1===0?String(n):n.toFixed(1);}
+function fmtMoney(n){return(n>=0?'+$':'-$')+Math.abs(n);}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function updateHeader(){
+  const {pac,ban}=getScores();
+  const total=getTotalPts();
+  document.getElementById('pacific-total').textContent=fmtPts(pac);
+  document.getElementById('bandon-total').textContent=fmtPts(ban);
+  document.getElementById('pts-remaining').textContent=fmtPts(total-pac-ban)+' pts remaining · '+total+' total';
+  document.getElementById('overall-status').textContent=pac>ban?'Pacific Leads':ban>pac?'Bandon Leads':'All Square';
+}
+
+function rerender(){
+  updateHeader();
+  if(currentTab==='rounds')renderRounds();
+  if(currentTab==='matchups')renderMatchups();
+  if(currentTab==='sidegames')renderSideGames();
+  if(currentTab==='players')renderPlayers();
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+window.switchTab = function(tab){
+  currentTab=tab;
+  ['rounds','matchups','sidegames','players','rules'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach((el,i)=>{
+    el.classList.toggle('active',['rounds','matchups','sidegames','players','rules'][i]===tab);
+  });
+  if(tab==='rounds')renderRounds();
+  if(tab==='matchups')renderMatchups();
+  if(tab==='sidegames')renderSideGames();
+  if(tab==='players')renderPlayers();
+  if(tab==='rules')renderRules();
+};
+
+// ── Rounds ────────────────────────────────────────────────────────────────────
+function renderRounds(){
+  const el=document.getElementById('tab-rounds');
+  let html='';
+  ROUNDS.forEach(r=>{
+    const isOpen=openRounds[r.id];
+    let ptsWon=0;
+    r.matches.forEach(m=>{if(state.results[m.id])ptsWon+=m.pts;});
+    const complete=ptsWon>=r.totalPts,partial=ptsWon>0&&!complete;
+    const bc=complete?'badge-complete':partial?'badge-live':'badge-upcoming';
+    const bt=complete?'Done':partial?'Live':'Upcoming';
+    html+=`<div class="round-card">
+      <div class="round-header" onclick="toggleRound('${r.id}')">
+        <div class="round-meta">
+          <div class="round-day">${r.day}</div>
+          <div class="round-course">${r.course} · ${r.format}</div>
+        </div>
+        <div class="round-status">
+          <div class="round-pts">${r.totalPts} pt${r.totalPts>1?'s':''}</div>
+          <div class="round-badge ${bc}">${bt}</div>
+          <div class="chevron ${isOpen?'open':''}">›</div>
+        </div>
+      </div>`;
+    if(isOpen){
+      html+=`<div class="round-body">`;
+      r.matches.forEach(m=>{
+        const res=state.results[m.id]||'';
+        html+=`<div class="match-row">
+          <div class="match-label">${m.label}</div>
+          <div class="match-vs">
+            <div class="match-team team-pacific">${getPNames(m.pacific)}</div>
+            <div class="match-score-input">
+              <button class="mrb ${res==='pacific'?'active-win':''}" onclick="setResult('${m.id}','pacific')">P</button>
+              <button class="mrb ${res==='half'?'active-half':''}" onclick="setResult('${m.id}','half')">½</button>
+              <button class="mrb ${res==='bandon'?'active-loss':''}" onclick="setResult('${m.id}','bandon')">B</button>
+            </div>
+            <div class="match-team team-bandon" style="text-align:right">${getPNames(m.bandon)}</div>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+    }
+    html+=`</div>`;
+  });
+  el.innerHTML=html;
+}
+
+window.toggleRound=function(id){openRounds[id]=!openRounds[id];renderRounds();};
+
+window.setResult=function(matchId,result){
+  if(state.results[matchId]===result)delete state.results[matchId];
+  else state.results[matchId]=result;
+  pushState();
+  updateHeader();
+  renderRounds();
+  const labels={pacific:'Pacific wins! ⚓',bandon:'Bandon wins! 🌲',half:'Halved ½'};
+  showToast(labels[state.results[matchId]]||'Result cleared');
+};
+
+// ── Matchups ──────────────────────────────────────────────────────────────────
+function renderMatchups(){
+  const el=document.getElementById('tab-matchups');
+  let html='';
+  ROUNDS.forEach(r=>{
+    html+=`<div class="section-label" style="margin-top:4px">${r.day} · ${r.course}</div>`;
+    r.matches.forEach(m=>{
+      const res=state.results[m.id];
+      const rp=res==='pacific'?`<span class="result-pill result-pac-win">Pacific ⚓</span>`
+        :res==='bandon'?`<span class="result-pill result-ban-win">Bandon 🌲</span>`
+        :res==='half'?`<span class="result-pill result-half">Halved ½</span>`
+        :`<span class="result-pill result-tbd">TBD</span>`;
+      html+=`<div class="matchup-card">
+        <div class="matchup-header">${m.label}</div>
+        <div class="matchup-body">
+          <div class="matchup-side"><div class="matchup-player pac">${getPNames(m.pacific)}</div></div>
+          <div class="matchup-mid">vs<br>${rp}</div>
+          <div class="matchup-side" style="text-align:right"><div class="matchup-player ban">${getPNames(m.bandon)}</div></div>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+// ── Side Games ────────────────────────────────────────────────────────────────
+function renderSideGames(){
+  const el=document.getElementById('tab-sidegames');
+  const type=sgActiveType;
+  const tLabel=type==='birdies'?'Birdies':'Offies';
+  const tDesc=type==='birdies'?'Birdie or better on any hole':'Par or better from off the green';
+  const tIcon=type==='birdies'?'🐦':'🎯';
+
+  let playerRows='';
+  ALL.forEach(p=>{
+    const pac=isPac(p.id);
+    const cnt=state[type][p.id]||0;
+    playerRows+=`<div class="sg-player-row2">
+      <div class="sg-avatar ${pac?'pacific-avatar':'bandon-avatar'}">${p.initials}</div>
+      <div style="flex:1">
+        <div class="sg-pname">${p.name.split(' ')[0]} <span style="font-size:10px;color:var(--text3)">${p.name.split(' ').slice(1).join(' ')}</span></div>
+        <div class="sg-pteam">${pac?'⚓ Team Pacific':'🌲 Team Bandon'}</div>
+      </div>
+      <div class="sg-btns">
+        <button class="adj-btn sub" onclick="adjustSG('${type}','${p.id}',-1)">−</button>
+        <div class="sg-count-val">${cnt}</div>
+        <button class="adj-btn add" onclick="adjustSG('${type}','${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  });
+
+  let sumRows='';
+  ALL.slice().sort((a,b)=>(state[type][b.id]||0)-(state[type][a.id]||0)).forEach(p=>{
+    const cnt=state[type][p.id]||0;
+    const net=(cnt*5*7)-ALL.reduce((s,o)=>o.id!==p.id?s+(state[type][o.id]||0)*5:s,0);
+    const nc=net>0?'money-pos':net<0?'money-neg':'money-zero';
+    sumRows+=`<div class="sg-sum-row">
+      <div class="sg-sum-name">${p.name.split(' ')[0]}</div>
+      <div class="sg-sum-stats">
+        <div class="sg-sum-stat"><div class="sg-sum-num">${cnt}</div><div class="sg-sum-lbl">${tLabel.toLowerCase()}</div></div>
+        <div class="sg-sum-money ${nc}">${fmtMoney(net)}</div>
+      </div>
+    </div>`;
+  });
+
+  let hioRows='';
+  ALL.forEach(p=>{
+    const pac=isPac(p.id);
+    const cnt=state.hio[p.id]||0;
+    hioRows+=`<div class="sg-player-row2">
+      <div class="sg-avatar ${pac?'pacific-avatar':'bandon-avatar'}">${p.initials}</div>
+      <div style="flex:1">
+        <div class="sg-pname">${p.name.split(' ')[0]}</div>
+        <div class="sg-pteam">${pac?'⚓ Pacific':'🌲 Bandon'}</div>
+      </div>
+      <div class="sg-btns">
+        <button class="adj-btn sub" onclick="adjustSG('hio','${p.id}',-1)">−</button>
+        <div class="sg-count-val">${cnt}</div>
+        <button class="adj-btn add" onclick="adjustSG('hio','${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML=`
+    <div class="sg-type-tabs">
+      <div class="sg-type-tab ${type==='birdies'?'active':''}" onclick="setSGType('birdies')">🐦 Birdies</div>
+      <div class="sg-type-tab ${type==='offies'?'active':''}" onclick="setSGType('offies')">🎯 Offies</div>
+    </div>
+    <div class="sg-who-card">
+      <div class="sg-who-header">
+        <div class="sg-who-title">${tIcon} ${tLabel} — $5 from each player</div>
+        <div class="sg-who-sub">${tDesc}</div>
+      </div>
+      <div class="sg-player-list">${playerRows}</div>
+    </div>
+    <div class="sg-summary-card">
+      <div class="sg-summary-title">${tIcon} ${tLabel} standings</div>
+      ${sumRows}
+    </div>
+    <div class="sg-who-card">
+      <div class="sg-who-header">
+        <div class="sg-who-title">🕳️ Hole in Ones — $50–$100 each</div>
+        <div class="sg-who-sub">Major courses $100 · Preserve / Shorty's $50</div>
+      </div>
+      <div class="sg-player-list">${hioRows}</div>
+    </div>`;
+}
+
+window.setSGType=function(type){sgActiveType=type;renderSideGames();};
+window.adjustSG=function(type,playerId,delta){
+  state[type][playerId]=Math.max(0,(state[type][playerId]||0)+delta);
+  pushState();
+  renderSideGames();
+  if(delta>0){
+    const p=ALL.find(x=>x.id===playerId);
+    const labels={birdies:'Birdie 🐦 — $5 from everyone',offies:'Offie 🎯 — $5 from everyone',hio:'Hole in one!! 🕳️'};
+    showToast(p.name.split(' ')[0]+': '+labels[type]);
+  }
+};
+
+// ── Players ───────────────────────────────────────────────────────────────────
+function calcMoney(id){
+  let m=0;
+  ['birdies','offies'].forEach(type=>{
+    m+=(state[type][id]||0)*5*7;
+    ALL.forEach(p=>{if(p.id!==id)m-=(state[type][p.id]||0)*5;});
+  });
+  m+=(state.hio[id]||0)*100*7;
+  ALL.forEach(p=>{if(p.id!==id)m-=(state.hio[p.id]||0)*100;});
+  return m;
+}
+
+function renderPlayers(){
+  const el=document.getElementById('tab-players');
+  let html='';
+  ['pacific','bandon'].forEach(team=>{
+    html+=`<div class="section-label">${team==='pacific'?'⚓ Team Pacific':'🌲 Team Bandon'}</div>`;
+    PLAYERS[team].forEach(p=>{
+      const money=calcMoney(p.id);
+      const mc=money>0?'money-pos':money<0?'money-neg':'money-zero';
+      html+=`<div class="player-card">
+        <div class="player-avatar ${team==='pacific'?'pacific-avatar':'bandon-avatar'}">${p.initials}</div>
+        <div class="player-info">
+          <div class="player-name">${p.name}</div>
+          <div class="player-hcp">HCP ${p.hcp} · 🐦 ${state.birdies[p.id]||0} · 🎯 ${state.offies[p.id]||0}</div>
+        </div>
+        <div>
+          <div class="money-val ${mc}" style="text-align:right">${fmtMoney(money)}</div>
+          <div class="money-label">net side $</div>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+// ── Rules ─────────────────────────────────────────────────────────────────────
+function renderRules(){
+  const el=document.getElementById('tab-rules');
+  const schedule=[
+    ['Tuesday Eve','The Preserve — 2 Best Balls (1 pt)'],
+    ['Wed Morning','Bandon Dunes — Two 2-Man Better-Ball (2 pts)'],
+    ['Wed Afternoon','Bandon Trails — Two 2-Man Total Score (2 pts)'],
+    ['Thu Morning','Pacific Dunes — Singles (4 pts)'],
+    ["Thu Afternoon","Shorty's — Best/Worst Ball (1 pt)"],
+    ['Fri Morning','Sheep Ranch — Two 2-Man Better-Ball (2 pts)'],
+    ['Fri Afternoon','Old MacDonald — Singles (4 pts)'],
+  ];
+  const pots=[
+    ['$100 Team Match','Winning team wins $100 (Mike↔Joe, Kyle↔Scott, Tyler↔Chandler, Devin↔Cory)'],
+    ['$5 Birdies','Each other player owes $5 per birdie made'],
+    ['$5 Offies','Par or better from off the green — $5 from each other player'],
+    ['Hole-in-One (Major courses)','Bandon Dunes, Pacific Dunes, Trails, Old Mac, Sheep Ranch — $100 from each'],
+    ["Hole-in-One (Preserve / Shorty's)","$50 from each of the other 7 players"],
+  ];
+  const rules=['Friendly game all week','Play well, play fast / play poorly, play faster','Stroke situation: always play off low guy','Play lost / OB as stroke — drop where it entered and play on','Play the ball down (unless in a divot, against a root, or dangerous lie)','Bunkers: rake and place — not all bunkers are well-maintained','Nobody cares what you shot, only if you won your match'];
+  let html=`<div class="rules-card"><h3>📋 Schedule &amp; Points</h3>`;
+  schedule.forEach(([d,x])=>html+=`<div class="rule-item"><strong style="color:var(--text);font-size:12px">${d}</strong><br><span style="font-size:12px">${x}</span></div>`);
+  html+=`</div><div class="rules-card"><h3>💰 Side Game Payouts</h3>`;
+  pots.forEach(([t,d])=>html+=`<div class="rule-item"><strong style="color:var(--gold);font-size:12px">${t}</strong><br><span style="font-size:12px">${d}</span></div>`);
+  html+=`</div><div class="rules-card"><h3>🏌️ Rules of Play</h3>`;
+  rules.forEach(r=>html+=`<div class="rule-item">${r}</div>`);
+  html+=`</div><div style="text-align:center;margin-top:16px;margin-bottom:8px"><div style="font-size:11px;color:var(--text3)">Bring $100 in $5s · Have fun out there</div><div style="font-size:18px;margin-top:6px">⛳ 🌊 🏌️</div></div>`;
+  el.innerHTML=html;
+}
+
+ensureDefaults();
+updateHeader();
+renderRules();
+</script>
+</body>
+</html>
